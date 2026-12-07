@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor FC vs Ember Rovers — Best Soccer Game</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #052e16; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: Arial, sans-serif; }
+  #wrap { width: min(1280px, 100vw); }
+  canvas { display: block; width: 100%; height: auto; background: #14532d; cursor: crosshair; }
+  #note { color: #86efac; font-size: 13px; text-align: center; padding: 6px 10px; }
+  #note b { color: #facc15; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="480"></canvas>
+  <div id="note"><b>Harbor FC vs Ember Rovers</b> — a complete 2-minute match. WASD / arrows move, SPACE pass, ENTER shoot, SHIFT sprint. Click to pass, right-click to shoot. T toggles 2 players, 1/2/3 difficulty, M mute.</div>
+</div>
+<script src="src/config.js"></script>
+<script src="src/random.js"></script>
+<script src="src/world.js"></script>
+<script src="src/ai.js"></script>
+<script src="src/input.js"></script>
+<script src="src/render.js"></script>
+<script src="src/sound.js"></script>
+<script src="src/shots.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
