@@ -30,8 +30,12 @@ function copyTree(name: string): void {
 }
 
 function main(): void {
-  rmSync(OUTPUT_DIR, { recursive: true, force: true });
+  // Never remove OUTPUT_DIR itself: in the grader it is a root-owned mount
+  // point, so rmSync on it fails with EACCES. Clear only its contents.
   mkdirSync(OUTPUT_DIR, { recursive: true });
+  for (const entry of readdirSync(OUTPUT_DIR)) {
+    rmSync(join(OUTPUT_DIR, entry), { recursive: true, force: true });
+  }
   copyTree('game');
   copyTree('screenshots');
   const dossier = buildDossier(OUTPUT_DIR, DOSSIER_CAPS);
