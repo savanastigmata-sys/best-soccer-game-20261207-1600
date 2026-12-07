@@ -22,7 +22,9 @@ function goalkeeperSpot(world, gk) {
   // Stand on the line between the ball and the centre of the goal, a step out.
   const t = 0.16;
   const lx = goalX + (ball.x - goalX) * t;
-  const ly = pitchCenterY() + (ball.y - pitchCenterY()) * 0.42;
+  // Track the ball's height only partly: the keeper guards the middle and
+  // must react to a shot at the corner, not teleport onto its line.
+  const ly = pitchCenterY() + (ball.y - pitchCenterY()) * 0.28;
   return { x: lx, y: ly };
 }
 

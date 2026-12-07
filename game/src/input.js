@@ -15,7 +15,9 @@ function createInput() {
 }
 
 function keyName(e) {
-  return e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  // Normalize every key to lowercase: browsers report 'Enter', 'ArrowUp'
+  // and 'Shift' with capitals, and every check in this game is lowercase.
+  return e.key.toLowerCase();
 }
 
 function bindInput(input, canvas, callbacks) {

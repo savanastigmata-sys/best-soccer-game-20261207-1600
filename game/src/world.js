@@ -121,7 +121,9 @@ function movePlayer(world, p, dx, dy, dt, sprint) {
 // A player traps a loose ball that rolls into them.
 function tryTrapBall(world, p) {
   const ball = world.ball;
-  if (ball.z > 26 || p.hasBall || p.kickCooldown > 0) return false;
+  // The keeper can reach a rising ball up to the crossbar's height (40);
+  // above that the ball sails over everyone.
+  if (ball.z > 40 || p.hasBall || p.kickCooldown > 0) return false;
   const d = Math.hypot(p.x - ball.x, p.y - ball.y);
   if (d < CONFIG.PLAYER_R + CONFIG.BALL_R + 4) {
     const speed = Math.hypot(ball.vx, ball.vy);
@@ -182,13 +184,15 @@ function shootBall(world, shooter) {
   const goalX = shooter.team === 'home'
     ? CONFIG.PITCH_X + CONFIG.PITCH_W + 6
     : CONFIG.PITCH_X - 6;
-  const gy = goalTopY() + 18 + world.rng() * (CONFIG.GOAL_MOUTH - 36);
+  const gy = goalTopY() + 10 + world.rng() * (CONFIG.GOAL_MOUTH - 20);
   const dx = goalX - shooter.x, dy = gy - shooter.y;
   const len = Math.hypot(dx, dy) || 1;
   shooter.hasBall = false;
   ball.vx = (dx / len) * CONFIG.SHOT_SPEED;
   ball.vy = (dy / len) * CONFIG.SHOT_SPEED;
-  ball.z = 2; ball.vz = 260;
+  // A rising shot: high enough to see the ball lift off its shadow, low
+  // enough that the keeper can still reach it in the goalmouth.
+  ball.z = 2; ball.vz = 180;
   ball.lastTouch = shooter;
   shooter.kickCooldown = 0.35;
   playKickSound(world, 1);
@@ -221,6 +225,8 @@ function spawnGoalBurst(world, x, y) {
 
 function scoreGoal(world, team) {
   const scorer = world.ball.lastTouch;
+  // Freeze the ball in the net for the celebration.
+  world.ball.vx = 0; world.ball.vy = 0; world.ball.vz = 0;
   if (team === 'home') world.scoreHome++; else world.scoreAway++;
   const elapsed = CONFIG.MATCH_SECONDS - world.timeLeft;
   const minute = Math.max(1, Math.ceil(elapsed / 60));
@@ -275,7 +281,9 @@ function stepBall(world, dt) {
   if (ball.x < left + CONFIG.BALL_R && !inMouth) { ball.x = left + CONFIG.BALL_R; ball.vx = Math.abs(ball.vx) * 0.55; }
   if (ball.x > right - CONFIG.BALL_R && !inMouth) { ball.x = right - CONFIG.BALL_R; ball.vx = -Math.abs(ball.vx) * 0.55; }
   // Crossed a goal line inside the mouth, low enough to count: GOAL.
-  if (ball.z < 40) {
+  // Only while the ball is in play: during the GOAL! banner the ball rests
+  // past the line and must not count again.
+  if (world.phase === 'play' && ball.z < 40) {
     if (ball.x < left - 4 && inMouth) scoreGoal(world, 'away');
     else if (ball.x > right + 4 && inMouth) scoreGoal(world, 'home');
   }
